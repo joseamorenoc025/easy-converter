@@ -30,8 +30,8 @@ VersionInfoVersion={#MyAppVersion}
 VersionInfoCompany={#MyAppPublisher}
 VersionInfoDescription=Conversor bidireccional PDF a Word
 
-; Firma de codigo con certificado autofirmado (requiere cert.pfx en build/)
-SignTool=signtool /fd SHA256 /f "$p\..\build\cert.pfx" /p EasyConverter2026 $f
+; Firma de codigo: se aplica por separado en CI (step "Sign installer")
+; SignTool=signtool /fd SHA256 /f "$p\..\build\cert.pfx" /p EasyConverter2026 $f
 
 [Languages]
 Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"

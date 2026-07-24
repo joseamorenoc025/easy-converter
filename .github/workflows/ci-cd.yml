@@ -70,6 +70,7 @@ jobs:
         pyinstaller build/easy_converter.spec --clean --noconfirm
     
     - name: Sign with self-signed certificate
+      continue-on-error: true
       run: |
         # Generate self-signed certificate for code signing
         $cert = New-SelfSignedCertificate `
@@ -81,13 +82,32 @@ jobs:
         $pwd = ConvertTo-SecureString -String "EasyConverter2026" -Force -AsPlainText
         Export-PfxCertificate -Cert $cert -FilePath "build\cert.pfx" -Password $pwd
 
-        # Sign the executable
-        & signtool sign /fd SHA256 /f "build\cert.pfx" /p "EasyConverter2026" "dist\EasyConverter.exe"
-        if ($LASTEXITCODE -eq 0) {
-          Write-Host "EasyConverter.exe firmado correctamente"
+        # Check if signtool is available (requires Windows SDK or Visual Studio)
+        $signtool = Get-Command signtool -ErrorAction SilentlyContinue
+        if (-not $signtool) {
+          # Try common Windows SDK paths
+          $sdkPaths = @(
+            "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe",
+            "C:\Program Files (x86)\Microsoft SDKs\ClickOnce\SignTool\signtool.exe"
+          )
+          foreach ($pattern in $sdkPaths) {
+            $found = Get-Item $pattern -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($found) {
+              $signtool = $found
+              break
+            }
+          }
+        }
+
+        if ($signtool) {
+          & $signtool sign /fd SHA256 /f "build\cert.pfx" /p "EasyConverter2026" "dist\EasyConverter.exe"
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "EasyConverter.exe firmado correctamente"
+          } else {
+            Write-Host "Advertencia: No se pudo firmar el ejecutable (continuando sin firma)"
+          }
         } else {
-          Write-Error "No se pudo firmar el ejecutable"
-          exit 1
+          Write-Host "Advertencia: signtool no encontrado, continuando sin firma"
         }
     
     - name: Prepare tesseract directory for installer
@@ -106,11 +126,26 @@ jobs:
       run: |
         $installer = Get-ChildItem "dist\EasyConverter-Installer-*.exe" | Select-Object -First 1
         if ($installer) {
-          & signtool sign /fd SHA256 /f "build\cert.pfx" /p "EasyConverter2026" $installer.FullName
-          if ($LASTEXITCODE -eq 0) {
-            Write-Host "Instalador firmado: $($installer.Name)"
+          $signtool = Get-Command signtool -ErrorAction SilentlyContinue
+          if (-not $signtool) {
+            $sdkPaths = @(
+              "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe",
+              "C:\Program Files (x86)\Microsoft SDKs\ClickOnce\SignTool\signtool.exe"
+            )
+            foreach ($pattern in $sdkPaths) {
+              $found = Get-Item $pattern -ErrorAction SilentlyContinue | Select-Object -First 1
+              if ($found) { $signtool = $found; break }
+            }
+          }
+          if ($signtool) {
+            & $signtool sign /fd SHA256 /f "build\cert.pfx" /p "EasyConverter2026" $installer.FullName
+            if ($LASTEXITCODE -eq 0) {
+              Write-Host "Instalador firmado: $($installer.Name)"
+            } else {
+              Write-Host "Advertencia: No se pudo firmar el instalador"
+            }
           } else {
-            Write-Host "Advertencia: No se pudo firmar el instalador"
+            Write-Host "Advertencia: signtool no encontrado, instalador sin firma"
           }
         } else {
           Write-Host "No se encontro instalador para firmar"
