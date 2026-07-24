@@ -32,7 +32,7 @@ class SmartFolderHandler(FileSystemEventHandler):
         """
         start_time = time.monotonic()
         retries = 0
-        while time.time() - start_time < timeout:
+        while time.monotonic() - start_time < timeout:
             try:
                 # Intentamos abrir el archivo en modo exclusivo (lectura/escritura)
                 # Si falla, es que el SO aún lo está escribiendo.

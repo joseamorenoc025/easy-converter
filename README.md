@@ -33,7 +33,7 @@ Conversor de escritorio bidireccional entre **PDF** y **Word (DOCX)** con flujo 
 
 ### Opcion 2: Portable (USB / Sin Instalar)
 
-1. Descarga `Easy Converter Portable.exe` desde [Releases](https://github.com/joseamorenoc025/easy-converter/releases/tag/v2.2.0)
+1. Descarga `Easy Converter Portable.exe` desde [Releases](https://github.com/joseamorenoc025/easy-converter/releases/tag/v2.2.1)
 2. Copia el `.exe` a tu USB o carpeta preferida
 3. Ejecuta directamente — la configuracion se guarda junto al executable
 

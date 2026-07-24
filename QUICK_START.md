@@ -1,10 +1,10 @@
-# Inicio Rapido - Easy Converter v2.1.0
+# Inicio Rapido - Easy Converter v2.2.1
 
 ## Opcion 1: Instalador (Recomendado para Usuarios Finales)
 
 ### Descarga
-1. Ve a [Releases](https://github.com/joseamorenoc025/easy-converter/releases/tag/v2.1.0)
-2. Descarga `EasyConverter-Setup-2.1.0.exe`
+1. Ve a [Releases](https://github.com/joseamorenoc025/easy-converter/releases/tag/v2.2.1)
+2. Descarga `EasyConverter-Installer-2.2.1.exe`
 
 ### Instalacion
 1. Ejecuta el instalador
@@ -18,7 +18,7 @@
 ## Opcion 2: Portable (USB / Sin Instalar)
 
 ### Descarga
-1. Ve a [Releases](https://github.com/joseamorenoc025/easy-converter/releases/tag/v2.1.0)
+1. Ve a [Releases](https://github.com/joseamorenoc025/easy-converter/releases/tag/v2.2.1)
 2. Descarga `EasyConverter.exe`
 3. Copia el `.exe` a tu USB o carpeta preferida
 4. Ejecuta directamente — no requiere instalacion

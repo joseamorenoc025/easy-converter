@@ -14,6 +14,7 @@ class ConfigAdapter(IConfigManager):
         self._config.set(key, value)
 
     def save(self) -> bool:
+        self._config._save_config()
         return True
 
     def get_all(self) -> dict:

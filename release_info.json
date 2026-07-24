@@ -1,6 +1,6 @@
 {
   "app_name": "Easy Converter",
-  "version": "2.1.0",
+  "version": "2.2.1",
   "description": "Conversor bidireccional PDF ↔ Word profesional",
   "languages": {
     "es": {
@@ -45,6 +45,24 @@
     ]
   },
   "release_notes": {
+    "v2.2.1": [
+      "Fix: antivirus false positives con firma de codigo self-signed",
+      "Fix: Windows manifest para mejor compatibilidad",
+      "Fix: lint ruff CI errors (311 errores corregidos)",
+      "Fix: CI build - manifest path y fontTools import",
+      "Fix: watcher.py bug de timing (time.time vs time.monotonic)",
+      "Fix: config.py nombre GeminiCLI leftover",
+      "Fix: config_adapter.save() no-op"
+    ],
+    "v2.2.0": [
+      "Feature: 6 temas personalizables con ThemeManager",
+      "Feature: reintentos inteligentes con backoff progresivo",
+      "Feature: conversion por lotes desde carpeta",
+      "Feature: CLI mejorada con subcomandos",
+      "Feature: layout 5 pestanas con sub-tabs de herramientas",
+      "Feature: PDF tools - compress, sanitize, decrypt, info",
+      "Fix: 183 tests passing, full visual redesign"
+    ],
     "v2.1.0": [
       "137 tests passing con cobertura >90%",
       "Fix: ConfigManager fixture con thread lock",

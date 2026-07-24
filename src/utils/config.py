@@ -47,7 +47,7 @@ def get_data_dir(subfolder="EasyConverter"):
     """
     if _is_portable_mode():
         return _get_app_base_dir() / subfolder.lower()
-    return Path(user_config_dir(subfolder, "GeminiCLI"))
+    return Path(user_config_dir(subfolder, "EasyConverter"))
 
 
 class ConfigManager:
