@@ -1,5 +1,7 @@
 import logging
+
 from utils.config import get_data_dir
+
 
 class EasyConverterError(Exception):
     """Clase base para excepciones de Easy Converter"""
@@ -9,19 +11,15 @@ class EasyConverterError(Exception):
 
 class WordMissingError(EasyConverterError):
     """Error cuando Microsoft Word no está instalado o accesible"""
-    pass
 
 class FileCorruptedError(EasyConverterError):
     """Error cuando el archivo de entrada está dañado"""
-    pass
 
 class PermissionDeniedError(EasyConverterError):
     """Error de permisos al intentar leer o escribir archivos"""
-    pass
 
 class ConversionTimeoutError(EasyConverterError):
     """Error cuando la conversión tarda demasiado"""
-    pass
 
 class ErrorHandler:
     def __init__(self, app_name="EasyConverter"):
@@ -42,14 +40,14 @@ class ErrorHandler:
         fh.setFormatter(formatter)
         self.logger.addHandler(fh)
 
-    def handle(self, error: Exception, context: dict = None) -> str:
+    def handle(self, error: Exception, context: dict | None = None) -> str:
         """
         Clasifica el error, loguea el stack trace y retorna un mensaje amigable.
         """
         error_type = type(error).__name__
         context_str = f" | Context: {context}" if context else ""
         
-        self.logger.error(f"Captured {error_type}: {str(error)}{context_str}", exc_info=True)
+        self.logger.error(f"Captured {error_type}: {error!s}{context_str}")
 
         if isinstance(error, WordMissingError):
             return "No se pudo encontrar Microsoft Word. Es obligatorio para convertir de Word a PDF."
@@ -63,7 +61,7 @@ class ErrorHandler:
         if "comtypes" in str(error).lower() or "dispatch" in str(error).lower():
             return "Error de comunicación con Microsoft Word. Intenta reiniciar la aplicación."
 
-        return f"Ocurrió un error inesperado: {str(error)}"
+        return f"Ocurrió un error inesperado: {error!s}"
 
     @staticmethod
     def get_retry_decorator(max_attempts=3, base_delay=1):

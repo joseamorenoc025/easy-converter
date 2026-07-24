@@ -1,6 +1,7 @@
 import os
 import tempfile
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
+
 import pytest
 
 from core.converter import EasyConverter
@@ -49,7 +50,7 @@ class TestEasyConverter:
         with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as f:
             pdf_path = f.name
         try:
-            success, result = EasyConverter.pdf_to_docx(pdf_path, progress_tracker=tracker)
+            success, _result = EasyConverter.pdf_to_docx(pdf_path, progress_tracker=tracker)
             assert success is True
             assert len(updates) > 0
             assert updates[-1][0] == 100

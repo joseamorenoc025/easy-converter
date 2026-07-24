@@ -1,7 +1,8 @@
+from collections.abc import Callable
+from pathlib import Path
+
 import customtkinter
 from tkinterdnd2 import DND_FILES
-from pathlib import Path
-from typing import Callable
 
 
 class FileDropZone(customtkinter.CTkFrame):
@@ -217,8 +218,9 @@ class ToolTip:
         self._hide()
 
     def _show(self):
-        from ui.themes import ThemeManager
         import tkinter as tk
+
+        from ui.themes import ThemeManager
         x = self.widget.winfo_rootx() + 15
         y = self.widget.winfo_rooty() + self.widget.winfo_height() + 5
         self._tip_window = tk.Toplevel(self.widget)

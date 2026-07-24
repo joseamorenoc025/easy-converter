@@ -1,0 +1,32 @@
+[lint]
+select = ["E", "F", "W", "I", "UP", "B", "RUF", "S", "SIM", "BLE", "LOG", "G", "DTZ", "TRY"]
+ignore = [
+    "BLE001",   # blind-except — too many intentional catch-all in UI/conversion code
+    "S101",     # assert — assert is the core of pytest
+    "S110",     # try-except-pass — needed for resource cleanup
+    "G201",     # logging-exc-info — exc_info=True is intentional in error handlers
+    "B017",     # assert-raises-exception — used in tests for generic error checking
+    "B023",     # function-uses-loop-variable — lambda captures work correctly here
+    "RUF012",   # mutable-class-default — needed for ctypes/_fields_ and UI widget lists
+    "TRY002",   # raise-vanilla-class — Exception is fine in tests
+    "TRY003",   # long-message — exception messages in tests are fine
+    "B008",     # function-call-in-default-argument — len() is safe and idiomatic
+    "DTZ005",   # call-datetime-now-without-tzinfo — local time for filenames is intentional
+    "SIM102",   # collapsible-if — nested ifs are more readable here
+    "SIM117",   # multiple-with-statements — nested with for separate patches is clearer
+    "W293",     # whitespace-in-blank-line — cosmetic only
+    "W291",     # trailing-whitespace — cosmetic only
+    "E501",     # line-too-long — not enforced in this project
+    "E402",     # module-import-not-at-top-of-file — needed for sys.path setup in tests
+    "G004",     # logging-f-string — f-strings in logs are fine for this project
+    "TRY300",   # try-consider-else — not always cleaner
+    "TRY301",   # raise-within-try — intentional in error handling
+    "TRY400",   # error-instead-of-exception — too strict for this codebase
+    "SIM105",   # suppressible-exception — contextlib.suppress not always clearer
+    "SIM108",   # if-else-block-instead-of-if-exp — ternary not always clearer
+    "S106",     # hardcoded-password-func-arg — test fixtures use hardcoded values
+    "S108",     # hardcoded-temp-file — temp paths are fine in tests
+    "S606",     # start-process-with-no-shell — subprocess without shell is intentional
+    "B904",     # raise-without-from-inside-except — not always needed
+    "UP015",    # redundant-open-modes — cosmetic
+]

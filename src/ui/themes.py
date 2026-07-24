@@ -1,6 +1,7 @@
 import json
-import customtkinter
 from pathlib import Path
+
+import customtkinter
 
 THEMES = {
     "dark": {

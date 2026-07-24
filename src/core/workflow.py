@@ -1,12 +1,14 @@
 import os
 import shutil
+from dataclasses import dataclass, field
+from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional
-from datetime import datetime
+from typing import Any
+
 from docx import Document
 from docx.shared import Pt
+
 
 class RuleType(Enum):
     RENAME = "rename"
@@ -18,7 +20,7 @@ class RuleType(Enum):
 @dataclass
 class WorkflowRule:
     type: RuleType
-    params: Dict[str, Any] = field(default_factory=dict)
+    params: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self):
         return {
@@ -33,8 +35,8 @@ class WorkflowRule:
 @dataclass
 class WorkflowProfile:
     name: str
-    rules: List[WorkflowRule] = field(default_factory=list)
-    watch_path: Optional[str] = None
+    rules: list[WorkflowRule] = field(default_factory=list)
+    watch_path: str | None = None
     is_active: bool = False
 
     def to_dict(self):
@@ -57,9 +59,9 @@ class WorkflowProfile:
 class WorkflowManager:
     def __init__(self, config_manager):
         self.config_manager = config_manager
-        self.profiles: List[WorkflowProfile] = self._load_profiles()
+        self.profiles: list[WorkflowProfile] = self._load_profiles()
 
-    def _load_profiles(self) -> List[WorkflowProfile]:
+    def _load_profiles(self) -> list[WorkflowProfile]:
         data = self.config_manager.get("workflow_profiles", [])
         return [WorkflowProfile.from_dict(p) for p in data]
 

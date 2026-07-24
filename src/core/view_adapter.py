@@ -1,5 +1,5 @@
 """Adapter: IViewCallback → UI callbacks"""
-from core.interfaces import IViewCallback, ConversionJob
+from core.interfaces import ConversionJob, IViewCallback
 
 
 class ViewAdapter(IViewCallback):

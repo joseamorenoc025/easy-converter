@@ -2,10 +2,9 @@
 Servicios específicos de plataforma Windows.
 Implementa IPlatformService para aislar dependencias de win32com.
 """
-import sys
 import importlib.util
+import sys
 from pathlib import Path
-from typing import Optional, Tuple
 
 from core.interfaces import IPlatformService
 
@@ -22,7 +21,7 @@ class WindowsPlatformService(IPlatformService):
             self._winreg_available = importlib.util.find_spec("winreg") is not None
             self._win32com_available = importlib.util.find_spec("win32com.client") is not None
     
-    def register_context_menu(self, enabled: bool) -> Tuple[bool, str]:
+    def register_context_menu(self, enabled: bool) -> tuple[bool, str]:
         """Registra o elimina el menú contextual en Windows."""
         if sys.platform != "win32":
             return False, "El menú contextual solo está disponible en Windows"
@@ -61,11 +60,11 @@ class WindowsPlatformService(IPlatformService):
                     return True, "El menú contextual ya no existía"
                     
         except PermissionError as e:
-            return False, f"Permisos insuficientes para modificar el registro: {str(e)}"
+            return False, f"Permisos insuficientes para modificar el registro: {e!s}"
         except OSError as e:
-            return False, f"Error al acceder al registro de Windows: {str(e)}"
+            return False, f"Error al acceder al registro de Windows: {e!s}"
         except Exception as e:
-            return False, f"Error inesperado: {str(e)}"
+            return False, f"Error inesperado: {e!s}"
     
     def is_word_installed(self) -> bool:
         """Verifica si Microsoft Word está instalado."""
@@ -102,7 +101,7 @@ class WindowsPlatformService(IPlatformService):
         except Exception:
             return False
     
-    def get_tesseract_path(self) -> Optional[Path]:
+    def get_tesseract_path(self) -> Path | None:
         """Obtiene la ruta de instalación de Tesseract OCR."""
         if sys.platform != "win32":
             # En Linux/Mac, verificar rutas comunes
@@ -141,12 +140,12 @@ class WindowsPlatformService(IPlatformService):
 class MockPlatformService(IPlatformService):
     """Implementación mock para testing o plataformas no soportadas."""
     
-    def __init__(self, word_installed: bool = True, tesseract_path: Optional[Path] = None):
+    def __init__(self, word_installed: bool = True, tesseract_path: Path | None = None):
         self._word_installed = word_installed
         self._tesseract_path = tesseract_path
         self._context_menu_enabled = False
     
-    def register_context_menu(self, enabled: bool) -> Tuple[bool, str]:
+    def register_context_menu(self, enabled: bool) -> tuple[bool, str]:
         self._context_menu_enabled = enabled
         return True, f"Menú contextual {'activado' if enabled else 'desactivado'} (mock)"
     
@@ -157,5 +156,5 @@ class MockPlatformService(IPlatformService):
         print(f"[MOCK NOTIFICATION] {title}: {message}")
         return True
     
-    def get_tesseract_path(self) -> Optional[Path]:
+    def get_tesseract_path(self) -> Path | None:
         return self._tesseract_path

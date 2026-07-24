@@ -1,6 +1,8 @@
+from collections.abc import Callable
+
 import customtkinter
-from core.workflow import WorkflowProfile, WorkflowRule, RuleType, WorkflowManager
-from typing import Callable
+
+from core.workflow import RuleType, WorkflowManager, WorkflowProfile, WorkflowRule
 from ui.themes import ThemeManager
 
 

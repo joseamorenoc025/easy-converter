@@ -1,5 +1,6 @@
 import sys
 import threading
+
 import customtkinter
 
 _NOTIFICATION_QUEUE: list = []
@@ -68,8 +69,8 @@ def notify_native(title, message):
     if sys.platform != "win32":
         return
     try:
-        import win32gui
         import win32con
+        import win32gui
 
         class _ToastWindow:
             def __init__(self):
@@ -83,7 +84,7 @@ def notify_native(title, message):
                 wc.hInstance = win32gui.GetModuleHandle(None)
                 try:
                     win32gui.RegisterClass(wc)
-                except Exception:  # noqa: E722
+                except Exception:
                     pass
                 self.hwnd = win32gui.CreateWindow(
                     wc.lpszClassName, "EasyConverter", win32con.WS_OVERLAPPEDWINDOW,
@@ -93,7 +94,14 @@ def notify_native(title, message):
             def _wndproc(self, hwnd, msg, wparam, lparam):
                 return 0
 
-        from win32gui import Shell_NotifyIcon, NIM_ADD, NIM_DELETE, NIF_INFO, NIF_TIP, NIF_MESSAGE
+        from win32gui import (
+            NIF_INFO,
+            NIF_MESSAGE,
+            NIF_TIP,
+            NIM_ADD,
+            NIM_DELETE,
+            Shell_NotifyIcon,
+        )
 
         toast = _ToastWindow()
         flags = NIF_INFO | NIF_TIP | NIF_MESSAGE

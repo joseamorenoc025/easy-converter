@@ -1,15 +1,22 @@
 """Tests para pdf_tools."""
-import pytest
-import fitz
+import os
+import sys
 from pathlib import Path
 from unittest.mock import MagicMock
-import sys
-import os
+
+import fitz
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 from utils.pdf_tools import (
-    get_metadata, get_page_count, merge_pdfs, split_pdf,
-    compress_pdf, sanitize_pdf, decrypt_pdf, get_pdf_info,
+    compress_pdf,
+    decrypt_pdf,
+    get_metadata,
+    get_page_count,
+    get_pdf_info,
+    merge_pdfs,
+    sanitize_pdf,
+    split_pdf,
 )
 
 

@@ -1,14 +1,21 @@
 import os
 import threading
-import customtkinter
 from pathlib import Path
 from tkinter import messagebox
-from utils.pdf_tools import (
-    merge_pdfs, split_pdf, get_page_count,
-    compress_pdf, sanitize_pdf, decrypt_pdf, get_pdf_info,
-    encrypt_pdf,
-)
+
+import customtkinter
+
 from ui.themes import ThemeManager
+from utils.pdf_tools import (
+    compress_pdf,
+    decrypt_pdf,
+    encrypt_pdf,
+    get_page_count,
+    get_pdf_info,
+    merge_pdfs,
+    sanitize_pdf,
+    split_pdf,
+)
 
 
 def _theme_color(key):

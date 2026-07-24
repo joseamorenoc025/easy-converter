@@ -1,7 +1,7 @@
+import logging
+import os
 import sys
 import winreg
-import os
-import logging
 
 logger = logging.getLogger(__name__)
 
@@ -55,7 +55,7 @@ def add_context_menu() -> tuple[bool, str]:
         return True, "Menú contextual añadido correctamente"
     except Exception as e:
         logger.error(f"Error general al añadir menú contextual: {e}", exc_info=True)
-        return False, f"Error inesperado: {str(e)}"
+        return False, f"Error inesperado: {e!s}"
 
 def remove_context_menu():
     """Elimina las entradas del registro."""
@@ -76,7 +76,7 @@ def remove_context_menu():
         return True, "Menú contextual eliminado correctamente"
     except Exception as e:
         logger.error(f"Error al eliminar menú contextual: {e}", exc_info=True)
-        return False, f"Error: {str(e)}"
+        return False, f"Error: {e!s}"
 
 if __name__ == "__main__":
     import argparse

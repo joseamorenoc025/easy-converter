@@ -1,5 +1,6 @@
 import time
 
+
 class ConversionProgress:
     """
     Gestiona el estado y los callbacks del progreso de conversión.

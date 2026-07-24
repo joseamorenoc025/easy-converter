@@ -1,6 +1,8 @@
 import os
 from pathlib import Path
+
 from utils.config import ConfigManager
+
 
 class PathManager:
     def __init__(self, config: ConfigManager):

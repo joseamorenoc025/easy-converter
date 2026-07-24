@@ -1,10 +1,11 @@
-import time
 import logging
+import time
+from collections.abc import Callable
 from pathlib import Path
-from watchdog.observers import Observer
+
 from watchdog.events import FileSystemEventHandler
+from watchdog.observers import Observer
 from watchdog.observers.api import ObservedWatch
-from typing import Callable, Dict
 
 # Configuración de logging
 logger = logging.getLogger(__name__)
@@ -12,7 +13,7 @@ logger = logging.getLogger(__name__)
 class SmartFolderHandler(FileSystemEventHandler):
     def __init__(self, callback: Callable[[Path], None]):
         self.callback = callback
-        self.last_triggered: Dict[str, float] = {}
+        self.last_triggered: dict[str, float] = {}
 
     def on_created(self, event):
         if event.is_directory:
@@ -38,7 +39,7 @@ class SmartFolderHandler(FileSystemEventHandler):
                 with open(path, 'rb+'):
                     logger.debug(f"Archivo {path.name} está listo para procesar.")
                     return True
-            except (IOError, OSError):
+            except OSError:
                 retries += 1
                 wait_time = min(0.1 * (2 ** retries), 2.0) # Backoff exponencial
                 time.sleep(wait_time)
@@ -72,7 +73,7 @@ class SmartWatcher:
     def __init__(self, callback: Callable[[Path], None]):
         self.callback = callback
         self.observer = Observer()
-        self.watch_paths: Dict[str, ObservedWatch] = {}
+        self.watch_paths: dict[str, ObservedWatch] = {}
 
     def add_watch(self, path: str):
         if path not in self.watch_paths:

@@ -1,10 +1,11 @@
 """Tests para ConfigManager."""
-import pytest
+import os
+import sys
 import tempfile
 import threading
 from pathlib import Path
-import sys
-import os
+
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 from utils.config import ConfigManager

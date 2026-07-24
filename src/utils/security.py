@@ -3,11 +3,10 @@ Módulo de seguridad para validación de rutas y tipos de archivo.
 Garantiza que las operaciones se realicen solo en entornos locales seguros
 y que los archivos correspondan a sus extensiones declaradas.
 """
-import os
-import sys
-import pathlib
-from typing import Tuple, Union
 import logging
+import os
+import pathlib
+import sys
 
 logger = logging.getLogger(__name__)
 
@@ -47,7 +46,7 @@ def get_user_local_paths() -> list[pathlib.Path]:
         # Carpetas comunes de usuario en Windows (Documentos, Escritorio, Descargas)
         if sys.platform == "win32":
             try:
-                from ctypes import windll, byref, wintypes
+                from ctypes import byref, windll, wintypes
                 from uuid import UUID
                 # KNOWNFOLDERID como estructura GUID
                 class _GUID(wintypes.Structure):  # type: ignore[name-defined]
@@ -81,7 +80,7 @@ def get_user_local_paths() -> list[pathlib.Path]:
         
     return paths
 
-def is_safe_path(file_path: Union[str, pathlib.Path]) -> bool:
+def is_safe_path(file_path: str | pathlib.Path) -> bool:
     """
     Valida que una ruta sea segura para operar.
     Rechaza rutas relativas (path traversal) y rutas de red UNC.
@@ -102,7 +101,7 @@ def is_safe_path(file_path: Union[str, pathlib.Path]) -> bool:
         logger.error(f"Error validando ruta {file_path}: {e}")
         return False
 
-def validate_file_magic(file_path: Union[str, pathlib.Path], expected_extension: str) -> Tuple[bool, str]:
+def validate_file_magic(file_path: str | pathlib.Path, expected_extension: str) -> tuple[bool, str]:
     """
     Valida que el contenido real del archivo coincida con su extensión.
     
@@ -142,7 +141,7 @@ def validate_file_magic(file_path: Union[str, pathlib.Path], expected_extension:
         return False, "Permiso denegado para leer el archivo"
     except Exception as e:
         logger.error(f"Error leyendo cabecera de {file_path}: {e}")
-        return False, f"Error al validar el archivo: {str(e)}"
+        return False, f"Error al validar el archivo: {e!s}"
 
 def sanitize_filename(filename: str) -> str:
     """

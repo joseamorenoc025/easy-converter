@@ -1,10 +1,11 @@
 import os
-import fitz
 from pathlib import Path
-from typing import List, Optional, Dict, Any
+from typing import Any
+
+import fitz
 
 
-def get_metadata(pdf_path: str) -> Dict[str, Any]:
+def get_metadata(pdf_path: str) -> dict[str, Any]:
     doc = fitz.open(pdf_path)
     try:
         metadata = doc.metadata or {}
@@ -29,7 +30,7 @@ def get_page_count(pdf_path: str) -> int:
         doc.close()
 
 
-def merge_pdfs(pdf_paths: List[str], output_path: str, progress_callback=None) -> str:
+def merge_pdfs(pdf_paths: list[str], output_path: str, progress_callback=None) -> str:
     merged = fitz.open()
     total = len(pdf_paths)
     try:
@@ -44,7 +45,7 @@ def merge_pdfs(pdf_paths: List[str], output_path: str, progress_callback=None) -
     return output_path
 
 
-def split_pdf(pdf_path: str, output_dir: str, ranges: Optional[List[tuple]] = None, pages_per_file: int = 1) -> List[str]:
+def split_pdf(pdf_path: str, output_dir: str, ranges: list[tuple] | None = None, pages_per_file: int = 1) -> list[str]:
     doc = fitz.open(pdf_path)
     total_pages = len(doc)
     output_paths = []
@@ -79,9 +80,11 @@ def split_pdf(pdf_path: str, output_dir: str, ranges: Optional[List[tuple]] = No
 
 def extract_text_with_ocr(pdf_path: str, lang: str = "spa") -> str:
     try:
+        from pathlib import Path
+
         import pytesseract
         from PIL import Image
-        from pathlib import Path
+
         from utils.platform_service import WindowsPlatformService
         ps = WindowsPlatformService()
         tesseract_path = ps.get_tesseract_path()
@@ -109,7 +112,7 @@ def extract_text_with_ocr(pdf_path: str, lang: str = "spa") -> str:
     return "\n".join(text_parts)
 
 
-def compress_pdf(input_path: str, output_path: str, quality: str = "medium") -> Dict[str, Any]:
+def compress_pdf(input_path: str, output_path: str, quality: str = "medium") -> dict[str, Any]:
     quality_settings = {
         "low": {"garbage": 4, "deflate": True, "clean": True},
         "medium": {"garbage": 3, "deflate": True, "clean": False},
@@ -135,7 +138,7 @@ def compress_pdf(input_path: str, output_path: str, quality: str = "medium") -> 
 
 def sanitize_pdf(input_path: str, output_path: str,
                  remove_js: bool = True, remove_forms: bool = True,
-                 remove_metadata: bool = False) -> Dict[str, Any]:
+                 remove_metadata: bool = False) -> dict[str, Any]:
     original_size = os.path.getsize(input_path)
     doc = fitz.open(input_path)
     items_removed = 0
@@ -189,7 +192,7 @@ def sanitize_pdf(input_path: str, output_path: str,
     }
 
 
-def decrypt_pdf(input_path: str, output_path: str, password: str) -> Dict[str, Any]:
+def decrypt_pdf(input_path: str, output_path: str, password: str) -> dict[str, Any]:
     doc = fitz.open(input_path)
     try:
         if not doc.is_encrypted:
@@ -206,7 +209,7 @@ def decrypt_pdf(input_path: str, output_path: str, password: str) -> Dict[str, A
         doc.close()
 
 
-def get_pdf_info(pdf_path: str) -> Dict[str, Any]:
+def get_pdf_info(pdf_path: str) -> dict[str, Any]:
     doc = fitz.open(pdf_path)
     try:
         file_size = os.path.getsize(pdf_path)
@@ -228,7 +231,7 @@ def encrypt_pdf(input_path: str, output_path: str,
                 user_password: str, owner_password: str = "",
                 print_perm: bool = True, copy_perm: bool = True,
                 modify_perm: bool = True, annotate_perm: bool = True,
-                encryption_level: str = "aes_256") -> Dict[str, Any]:
+                encryption_level: str = "aes_256") -> dict[str, Any]:
     if not user_password:
         return {"success": False, "error": "La contrase\u00f1a de usuario es obligatoria"}
     if not os.path.exists(input_path):

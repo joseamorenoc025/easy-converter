@@ -1,7 +1,9 @@
-import win32com.client
-import sys
-import pythoncom
 import gc
+import sys
+
+import pythoncom
+import win32com.client
+
 
 class WordChecker:
     @staticmethod

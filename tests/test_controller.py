@@ -2,19 +2,20 @@
 Tests para el controlador de la aplicacion (AppController).
 Verifica la inyeccion de dependencias y la logica de negocio.
 """
-import pytest
 from pathlib import Path
 from unittest.mock import Mock
 
+import pytest
+
 from core.controller import AppController
 from core.interfaces import (
-    IConverter,
-    IQueueManager,
-    IConfigManager,
-    IWorkflowEngine,
-    IViewCallback,
     ConversionJob,
     ConversionStatus,
+    IConfigManager,
+    IConverter,
+    IQueueManager,
+    IViewCallback,
+    IWorkflowEngine,
 )
 from utils.platform_service import MockPlatformService
 
@@ -122,7 +123,7 @@ class TestFileValidation:
         """Rechaza rutas relativas (path traversal)."""
         unsafe_path = Path("../../etc/passwd")
     
-        is_valid, msg = controller.validate_file_for_conversion(unsafe_path)
+        is_valid, _msg = controller.validate_file_for_conversion(unsafe_path)
         assert is_valid is False
     
     def test_validate_nonexistent_file(self, controller):
@@ -169,7 +170,7 @@ class TestConversionQueueing:
         test_file.write_bytes(b"%PDF-1.4 test content")
         custom_target = tmp_path / "custom_output.docx"
         
-        success, msg, job_id = controller.queue_conversion(
+        success, _msg, _job_id = controller.queue_conversion(
             source_path=test_file,
             conversion_type="pdf2word",
             target_path=custom_target
@@ -184,7 +185,7 @@ class TestConversionQueueing:
         """No encola si la validación falla."""
         unsafe_path = Path("/root/unsafe/file.pdf")
         
-        success, msg, job_id = controller.queue_conversion(
+        success, _msg, job_id = controller.queue_conversion(
             source_path=unsafe_path,
             conversion_type="pdf2word"
         )
@@ -224,7 +225,7 @@ class TestJobCancellation:
         test_file.write_bytes(b"%PDF-1.4 test content")
         
         # Encolar un trabajo
-        success, msg, job_id = controller.queue_conversion(
+        success, _msg, job_id = controller.queue_conversion(
             source_path=test_file,
             conversion_type="pdf2word"
         )
@@ -263,7 +264,7 @@ class TestJobCancellation:
         test_file.write_bytes(b"%PDF-1.4 test content")
         
         # Encolar y completar manualmente
-        success, msg, job_id = controller.queue_conversion(
+        _success, _msg, job_id = controller.queue_conversion(
             source_path=test_file,
             conversion_type="pdf2word"
         )
@@ -356,7 +357,7 @@ class TestWorkflowIntegration:
         test_file = tmp_path / "test.pdf"
         test_file.write_bytes(b"%PDF-1.4 test content")
         
-        success, msg = controller.apply_workflow_to_file(test_file, "default")
+        success, _msg = controller.apply_workflow_to_file(test_file, "default")
         
         assert success is True
         mock_workflow_engine.apply_rules.assert_called_once_with(test_file, "default")

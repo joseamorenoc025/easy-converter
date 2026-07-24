@@ -2,14 +2,20 @@
 Tests para el módulo de seguridad.
 Valida rutas, magic numbers y sanitización de nombres de archivo.
 """
-from pathlib import Path
-import tempfile
 import os
 
 # Importar funciones a testear
 import sys
+import tempfile
+from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
-from utils.security import is_safe_path, validate_file_magic, sanitize_filename, get_user_local_paths
+from utils.security import (
+    get_user_local_paths,
+    is_safe_path,
+    sanitize_filename,
+    validate_file_magic,
+)
 
 
 class TestIsSafePath:
@@ -67,7 +73,7 @@ class TestValidateFileMagic:
             temp_path = f.name
         
         try:
-            is_valid, msg = validate_file_magic(temp_path, 'docx')
+            is_valid, _msg = validate_file_magic(temp_path, 'docx')
             assert is_valid is True
         finally:
             os.unlink(temp_path)

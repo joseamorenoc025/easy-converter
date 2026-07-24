@@ -1,10 +1,10 @@
+import logging
 import threading
 import time as _time
-from queue import Queue, Full, Empty
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import List, Callable
 from pathlib import Path
-import logging
+from queue import Empty, Full, Queue
 
 logger = logging.getLogger(__name__)
 
@@ -27,13 +27,13 @@ class QueueItem:
     next_retry_at: float = 0.0  # timestamp for scheduled retry
 
 class ConversionQueue:
-    def __init__(self, worker_func: Callable, on_queue_update: Callable = None, max_size: int = 10):
+    def __init__(self, worker_func: Callable, on_queue_update: Callable | None = None, max_size: int = 10):
         """
         Inicializa la cola de conversiones con soporte para cola secundaria y reintentos.
         """
         self.queue: Queue = Queue(maxsize=max_size)
-        self.secondary_queue: List[QueueItem] = []  # Cola secundaria (espera)
-        self.items: List[QueueItem] = []
+        self.secondary_queue: list[QueueItem] = []  # Cola secundaria (espera)
+        self.items: list[QueueItem] = []
         self.worker_func = worker_func
         self.on_queue_update = on_queue_update
         self.is_running = False
@@ -47,7 +47,7 @@ class ConversionQueue:
         self._retry_timers: dict = {}
         self._retry_lock = threading.Lock()
 
-    def add_item(self, file_path: Path, mode: str, workflow_profile: str = None, use_ocr: bool = False) -> tuple[bool, str]:
+    def add_item(self, file_path: Path, mode: str, workflow_profile: str | None = None, use_ocr: bool = False) -> tuple[bool, str]:
         """
         Añade un item a la cola. Si la cola principal está llena, lo mueve a la secundaria.
         
@@ -113,7 +113,7 @@ class ConversionQueue:
             try:
                 # Obtener item con timeout para permitir verificar la cola secundaria periódicamente
                 item = self.queue.get(timeout=0.5)
-            except Empty:  # noqa: E722 - Timeout esperado para polling
+            except Empty:
                 continue  # Timeout, volver a verificar estado
             
             with self._lock:
@@ -140,7 +140,7 @@ class ConversionQueue:
                         self._schedule_retry(item, delay)
                     else:
                         item.status = "failed"
-                        item.message = f"Error (sin reintentos): {str(e)}"
+                        item.message = f"Error (sin reintentos): {e!s}"
                 logger.error(f"Error procesando {item.file_path}: {e}", exc_info=True)
             
             if self.on_queue_update:
@@ -241,7 +241,7 @@ class ConversionQueue:
                 'is_running': self.is_running
             }
     
-    def get_secondary_queue(self) -> List[QueueItem]:
+    def get_secondary_queue(self) -> list[QueueItem]:
         """Obtiene una copia de la cola secundaria."""
         with self._lock:
             return list(self.secondary_queue)

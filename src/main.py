@@ -1,5 +1,5 @@
-import sys
 import os
+import sys
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
@@ -25,8 +25,8 @@ def check_single_instance():
 def _focus_existing_window():
     """Intenta enfocar la ventana existente de EasyConverter."""
     try:
-        import win32gui
         import win32con
+        import win32gui
 
         def enum_callback(hwnd, _):
             if win32gui.IsWindowVisible(hwnd):
@@ -46,9 +46,14 @@ def _focus_existing_window():
 def _run_cli_tool(args):
     """Ejecuta operaciones CLI sin abrir la GUI. Retorna True si se procesó algo."""
     from pathlib import Path
+
     from utils.pdf_tools import (
-        merge_pdfs, split_pdf, compress_pdf, sanitize_pdf,
-        decrypt_pdf, get_pdf_info,
+        compress_pdf,
+        decrypt_pdf,
+        get_pdf_info,
+        merge_pdfs,
+        sanitize_pdf,
+        split_pdf,
     )
 
     if args.info:
@@ -182,11 +187,12 @@ def _run_cli_tool(args):
     return False
 
 
-from ui.main_window import App  # noqa: E402
-from utils.config import ConfigManager  # noqa: E402
-from core.error_handler import WordMissingError  # noqa: E402
-from utils.word_checker import WordChecker  # noqa: E402
-from tkinter import messagebox  # noqa: E402
+from tkinter import messagebox
+
+from core.error_handler import WordMissingError
+from ui.main_window import App
+from utils.config import ConfigManager
+from utils.word_checker import WordChecker
 
 
 def _first_run_setup(parent):
@@ -208,8 +214,10 @@ def _first_run_setup(parent):
             )
 
         try:
-            import pytesseract
             from pathlib import Path
+
+            import pytesseract
+
             from utils.platform_service import WindowsPlatformService
             ps = WindowsPlatformService()
             tesseract_path = ps.get_tesseract_path()
@@ -289,7 +297,7 @@ def main():
     parser.add_argument("--recursive", action="store_true", help="Incluir subcarpetas en --batch")
     parser.add_argument("--silent", action="store_true", help="No abrir ventana (solo CLI)")
 
-    args, unknown = parser.parse_known_args()
+    args, _unknown = parser.parse_known_args()
 
     if args.setup_context_menu:
         from utils.context_menu import add_context_menu

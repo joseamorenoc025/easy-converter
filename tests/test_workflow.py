@@ -2,9 +2,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from core.workflow import (
-    RuleType, WorkflowRule, WorkflowProfile, WorkflowManager
-)
+from core.workflow import RuleType, WorkflowManager, WorkflowProfile, WorkflowRule
 
 
 class TestWorkflowRule:

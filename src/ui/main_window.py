@@ -1,31 +1,41 @@
-import customtkinter
 from pathlib import Path
-from tkinterdnd2 import TkinterDnD
-from PIL import Image
+from tkinter import messagebox
+
+import customtkinter
 import fitz
-from core.converter import EasyConverter
-from core.controller import AppController
-from core.converter_adapter import ConverterAdapter
-from core.queue_adapter import QueueAdapter
+from PIL import Image
+from tkinterdnd2 import TkinterDnD
+
 from core.config_adapter import ConfigAdapter
-from core.workflow_adapter import WorkflowAdapter
-from core.platform_adapter import PlatformAdapter
-from core.view_adapter import ViewAdapter
+from core.controller import AppController
+from core.converter import EasyConverter
+from core.converter_adapter import ConverterAdapter
 from core.error_handler import ErrorHandler
-from core.progress import ConversionProgress
-from core.queue_manager import QueueItem
 from core.file_manager import PathManager
-from core.workflow import WorkflowProfile
+from core.platform_adapter import PlatformAdapter
+from core.progress import ConversionProgress
+from core.queue_adapter import QueueAdapter
+from core.queue_manager import QueueItem
+from core.view_adapter import ViewAdapter
 from core.watcher import SmartWatcher
-from ui.workflow_panel import WorkflowPanel
-from ui.pdf_operations import MergePanel, SplitPanel, CompressPanel, SanitizePanel, DecryptPanel, BatchPanel, EncryptPanel
-from ui.themes import ThemeManager
+from core.workflow import WorkflowProfile
+from core.workflow_adapter import WorkflowAdapter
 from ui.components import FileDropZone, ModeToggle, ProgressCard
 from ui.notifications import NotificationManager
+from ui.pdf_operations import (
+    BatchPanel,
+    CompressPanel,
+    DecryptPanel,
+    EncryptPanel,
+    MergePanel,
+    SanitizePanel,
+    SplitPanel,
+)
+from ui.themes import ThemeManager
+from ui.workflow_panel import WorkflowPanel
 from utils.context_menu import add_context_menu
 from utils.pdf_tools import extract_text_with_ocr
 from utils.security import is_safe_path, validate_file_magic
-from tkinter import messagebox
 
 customtkinter.set_default_color_theme("blue")
 
@@ -504,7 +514,7 @@ class App(customtkinter.CTk, TkinterDnD.DnDWrapper):
             self.after(0, lambda f=file_name, err=error_msg: self.notifications.error(
                 "Error de conversi\u00f3n", f"{f}: {err}"
             ))
-            raise e
+            raise
 
     def register_context_menu(self):
         success, message = add_context_menu()

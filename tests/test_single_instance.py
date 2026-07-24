@@ -1,8 +1,9 @@
 """Tests para single instance lock."""
-import pytest
-import sys
 import os
+import sys
 from unittest.mock import MagicMock, patch
+
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 

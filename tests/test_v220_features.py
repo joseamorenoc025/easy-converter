@@ -2,7 +2,7 @@
 import json
 import time
 from pathlib import Path
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
 
 
 # ===== Feature 4: Temas Personalizables =====
@@ -54,7 +54,7 @@ class TestThemes:
         assert color == "#ffffff"
 
     def test_save_custom_theme(self, tmp_path):
-        from ui.themes import ThemeManager, THEMES
+        from ui.themes import THEMES, ThemeManager
         with patch("ui.themes._get_themes_dir", return_value=tmp_path):
             colors = {
                 "primary": "#ff0000", "secondary": "#000000", "surface": "#111111",
@@ -72,7 +72,7 @@ class TestThemes:
             ThemeManager.delete_custom("test_custom")
 
     def test_delete_custom_theme(self, tmp_path):
-        from ui.themes import ThemeManager, THEMES, _save_custom_theme
+        from ui.themes import THEMES, ThemeManager, _save_custom_theme
         with patch("ui.themes._get_themes_dir", return_value=tmp_path):
             colors = {
                 "primary": "#ff0000", "secondary": "#000000", "surface": "#111111",
@@ -100,8 +100,9 @@ class TestThemes:
 # ===== Feature 5: Reintentos Inteligentes =====
 class TestRetries:
     def test_queue_item_retry_fields(self):
-        from core.queue_manager import QueueItem
         from pathlib import Path
+
+        from core.queue_manager import QueueItem
         item = QueueItem(file_path=Path("test.pdf"), mode="pdf2word")
         assert item.retry_count == 0
         assert item.max_retries == 3
@@ -115,8 +116,9 @@ class TestRetries:
         assert RETRY_DELAYS[2] == 15
 
     def test_retry_pending_status_on_failure(self):
-        from core.queue_manager import ConversionQueue
         from pathlib import Path
+
+        from core.queue_manager import ConversionQueue
 
         def failing_worker(item):
             raise RuntimeError("test error")
@@ -132,8 +134,9 @@ class TestRetries:
         assert item.status in ("retry_pending", "failed")  # may have failed after 2nd attempt
 
     def test_retry_eventually_fails(self):
-        from core.queue_manager import ConversionQueue
         from pathlib import Path
+
+        from core.queue_manager import ConversionQueue
 
         def failing_worker(item):
             raise RuntimeError("persistent error")
@@ -153,8 +156,9 @@ class TestRetries:
         assert "sin reintentos" in item.message
 
     def test_manual_retry(self):
-        from core.queue_manager import ConversionQueue
         from pathlib import Path
+
+        from core.queue_manager import ConversionQueue
 
         call_count = [0]
 
@@ -173,16 +177,18 @@ class TestRetries:
         assert item.status == "success"
 
     def test_retry_item_rejects_non_retryable(self):
-        from core.queue_manager import ConversionQueue, QueueItem
         from pathlib import Path
+
+        from core.queue_manager import ConversionQueue, QueueItem
 
         q = ConversionQueue(worker_func=lambda x: None, max_size=2)
         item = QueueItem(file_path=Path("test.pdf"), mode="pdf2word", status="success")
         assert q.retry_item(item) is False
 
     def test_cancel_retry_timer_on_remove(self):
-        from core.queue_manager import ConversionQueue
         from pathlib import Path
+
+        from core.queue_manager import ConversionQueue
 
         q = ConversionQueue(worker_func=lambda x: (_ for _ in ()).throw(RuntimeError("x")), max_size=2)
         q.add_item(Path("test.pdf"), "pdf2word")
@@ -196,12 +202,12 @@ class TestRetries:
 # ===== Feature 6: Conversión por Lotes =====
 class TestBatchConversion:
     def test_batch_convert_folder_not_dir(self):
+        from core.config_adapter import ConfigAdapter
         from core.controller import AppController
         from core.converter_adapter import ConverterAdapter
-        from core.queue_adapter import QueueAdapter
-        from core.config_adapter import ConfigAdapter
-        from core.workflow_adapter import WorkflowAdapter
         from core.platform_adapter import PlatformAdapter
+        from core.queue_adapter import QueueAdapter
+        from core.workflow_adapter import WorkflowAdapter
 
         config = ConfigAdapter()
         converter = ConverterAdapter()
@@ -214,17 +220,17 @@ class TestBatchConversion:
             workflow_engine=WorkflowAdapter(config._config),
             platform_service=PlatformAdapter(),
         )
-        success, msg, ids = ctrl.batch_convert_folder(Path("/nonexistent"), "pdf2word")
+        success, msg, _ids = ctrl.batch_convert_folder(Path("/nonexistent"), "pdf2word")
         assert success is False
         assert "no es una carpeta" in msg.lower()
 
     def test_batch_convert_empty_folder(self, tmp_path):
+        from core.config_adapter import ConfigAdapter
         from core.controller import AppController
         from core.converter_adapter import ConverterAdapter
-        from core.queue_adapter import QueueAdapter
-        from core.config_adapter import ConfigAdapter
-        from core.workflow_adapter import WorkflowAdapter
         from core.platform_adapter import PlatformAdapter
+        from core.queue_adapter import QueueAdapter
+        from core.workflow_adapter import WorkflowAdapter
 
         config = ConfigAdapter()
         converter = ConverterAdapter()
@@ -237,17 +243,17 @@ class TestBatchConversion:
             workflow_engine=WorkflowAdapter(config._config),
             platform_service=PlatformAdapter(),
         )
-        success, msg, ids = ctrl.batch_convert_folder(tmp_path, "pdf2word")
+        success, msg, _ids = ctrl.batch_convert_folder(tmp_path, "pdf2word")
         assert success is False
         assert "no se encontraron" in msg.lower()
 
     def test_batch_convert_with_pdfs(self, tmp_path):
+        from core.config_adapter import ConfigAdapter
         from core.controller import AppController
         from core.converter_adapter import ConverterAdapter
-        from core.queue_adapter import QueueAdapter
-        from core.config_adapter import ConfigAdapter
-        from core.workflow_adapter import WorkflowAdapter
         from core.platform_adapter import PlatformAdapter
+        from core.queue_adapter import QueueAdapter
+        from core.workflow_adapter import WorkflowAdapter
 
         # Create fake PDF files
         for i in range(3):
@@ -270,12 +276,12 @@ class TestBatchConversion:
         assert "3" in msg
 
     def test_batch_convert_word_mode(self, tmp_path):
+        from core.config_adapter import ConfigAdapter
         from core.controller import AppController
         from core.converter_adapter import ConverterAdapter
-        from core.queue_adapter import QueueAdapter
-        from core.config_adapter import ConfigAdapter
-        from core.workflow_adapter import WorkflowAdapter
         from core.platform_adapter import PlatformAdapter
+        from core.queue_adapter import QueueAdapter
+        from core.workflow_adapter import WorkflowAdapter
 
         # Create fake docx files (proper PK magic + ZIP header)
         for i in range(2):
@@ -292,17 +298,17 @@ class TestBatchConversion:
             workflow_engine=WorkflowAdapter(config._config),
             platform_service=PlatformAdapter(),
         )
-        success, msg, ids = ctrl.batch_convert_folder(tmp_path, "word2pdf")
+        success, _msg, ids = ctrl.batch_convert_folder(tmp_path, "word2pdf")
         assert success is True
         assert len(ids) == 2
 
     def test_batch_convert_invalid_mode(self, tmp_path):
+        from core.config_adapter import ConfigAdapter
         from core.controller import AppController
         from core.converter_adapter import ConverterAdapter
-        from core.queue_adapter import QueueAdapter
-        from core.config_adapter import ConfigAdapter
-        from core.workflow_adapter import WorkflowAdapter
         from core.platform_adapter import PlatformAdapter
+        from core.queue_adapter import QueueAdapter
+        from core.workflow_adapter import WorkflowAdapter
 
         config = ConfigAdapter()
         converter = ConverterAdapter()
@@ -315,7 +321,7 @@ class TestBatchConversion:
             workflow_engine=WorkflowAdapter(config._config),
             platform_service=PlatformAdapter(),
         )
-        success, msg, ids = ctrl.batch_convert_folder(tmp_path, "invalid_mode")
+        success, _msg, _ids = ctrl.batch_convert_folder(tmp_path, "invalid_mode")
         assert success is False
 
 

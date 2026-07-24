@@ -1,11 +1,12 @@
 import gc
 import logging
+from pathlib import Path
+
+import fitz  # PyMuPDF
 import pythoncom
 import win32com.client
-import fitz  # PyMuPDF
-from pathlib import Path
-from typing import Optional, Tuple
 from pdf2docx import Converter
+
 from core.error_handler import PermissionDeniedError
 from utils.word_checker import WordChecker
 
@@ -14,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 class EasyConverter:
     @staticmethod
-    def pdf_to_docx(pdf_path: str, output_path: Optional[str] = None, progress_tracker=None) -> Tuple[bool, str]:
+    def pdf_to_docx(pdf_path: str, output_path: str | None = None, progress_tracker=None) -> tuple[bool, str]:
         """
         Convierte un archivo PDF a DOCX con seguimiento de progreso basado en páginas.
         """
@@ -64,13 +65,13 @@ class EasyConverter:
             return True, str(docx_path)
             
         except Exception as e:
-            logger.error(f"Error en pdf_to_docx: {str(e)}")
+            logger.error(f"Error en pdf_to_docx: {e!s}")
             if progress_tracker:
                 progress_tracker.error(e)
-            raise e
+            raise
 
     @staticmethod
-    def docx_to_pdf(docx_path: str, output_path: Optional[str] = None, progress_tracker=None) -> Tuple[bool, str]:
+    def docx_to_pdf(docx_path: str, output_path: str | None = None, progress_tracker=None) -> tuple[bool, str]:
         """
         Convierte un archivo DOCX a PDF manejando el contexto COM de Windows y fases de progreso.
         """
@@ -121,10 +122,10 @@ class EasyConverter:
             return True, str(pdf_path)
 
         except Exception as e:
-            logger.error(f"Error en docx_to_pdf: {str(e)}")
+            logger.error(f"Error en docx_to_pdf: {e!s}")
             if progress_tracker:
                 progress_tracker.error(e)
-            raise e
+            raise
         finally:
             if doc is not None:
                 try:

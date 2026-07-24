@@ -1,15 +1,13 @@
 """Tests de integracion: flujo completo."""
-import pytest
-from unittest.mock import Mock, patch
-import sys
 import os
+import sys
+from unittest.mock import Mock, patch
+
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 from core.controller import AppController
-from core.interfaces import (
-    IConverter, IQueueManager, IConfigManager,
-    IWorkflowEngine
-)
+from core.interfaces import IConfigManager, IConverter, IQueueManager, IWorkflowEngine
 from utils.platform_service import MockPlatformService
 
 
@@ -52,7 +50,7 @@ class TestIntegration:
 
         with patch('core.controller.validate_file_magic', return_value=(True, "OK")):
             with patch('core.controller.is_safe_path', return_value=True):
-                success, msg, job_id = controller.queue_conversion(
+                success, _msg, _job_id = controller.queue_conversion(
                     pdf, "pdf2word"
                 )
 
@@ -61,7 +59,7 @@ class TestIntegration:
 
     def test_cancel_nonexistent_job(self, integration_setup):
         controller, _, _, _ = integration_setup
-        success, msg = controller.cancel_job("nonexistent_id")
+        success, _msg = controller.cancel_job("nonexistent_id")
         assert success is False
 
     def test_get_queue_stats(self, integration_setup):

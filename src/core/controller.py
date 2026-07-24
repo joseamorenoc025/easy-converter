@@ -5,19 +5,18 @@ Implementa el patrón Controller para MVC.
 """
 import time
 import uuid
-from pathlib import Path
-from typing import Optional, Dict, List, Tuple
 from dataclasses import dataclass
+from pathlib import Path
 
 from core.interfaces import (
-    IConverter,
-    IQueueManager,
-    IConfigManager,
-    IWorkflowEngine,
-    IPlatformService,
-    IViewCallback,
     ConversionJob,
     ConversionStatus,
+    IConfigManager,
+    IConverter,
+    IPlatformService,
+    IQueueManager,
+    IViewCallback,
+    IWorkflowEngine,
 )
 from utils.security import is_safe_path, validate_file_magic
 
@@ -47,7 +46,7 @@ class AppController:
         config_manager: IConfigManager,
         workflow_engine: IWorkflowEngine,
         platform_service: IPlatformService,
-        view_callback: Optional[IViewCallback] = None,
+        view_callback: IViewCallback | None = None,
     ):
         self._converter = converter
         self._queue_manager = queue_manager
@@ -57,8 +56,8 @@ class AppController:
         self._view_callback = view_callback
         
         self._settings = AppSettings()
-        self._conversion_history: List[Dict] = []
-        self._active_jobs: Dict[str, ConversionJob] = {}
+        self._conversion_history: list[dict] = []
+        self._active_jobs: dict[str, ConversionJob] = {}
         
         # Registrar callback de progreso en el queue manager
         if self._view_callback:
@@ -70,7 +69,7 @@ class AppController:
         return self._settings
     
     @property
-    def conversion_history(self) -> List[Dict]:
+    def conversion_history(self) -> list[dict]:
         """Obtiene el historial de conversiones (máximo max_history_items)."""
         return self._conversion_history[-self._settings.max_history_items:]
     
@@ -120,8 +119,8 @@ class AppController:
         self,
         source_path: Path,
         conversion_type: str,
-        target_path: Optional[Path] = None,
-    ) -> tuple[bool, str, Optional[str]]:
+        target_path: Path | None = None,
+    ) -> tuple[bool, str, str | None]:
         """
         Encola un trabajo de conversión.
         
@@ -244,7 +243,7 @@ class AppController:
         
         return success, result_msg
     
-    def get_available_profiles(self) -> List[str]:
+    def get_available_profiles(self) -> list[str]:
         """Obtiene la lista de perfiles de flujo de trabajo disponibles."""
         return self._workflow_engine.get_profiles()
     
@@ -252,7 +251,7 @@ class AppController:
         """Verifica si Microsoft Word está instalado."""
         return self._platform_service.is_word_installed()
     
-    def get_tesseract_path(self) -> Optional[Path]:
+    def get_tesseract_path(self) -> Path | None:
         """Obtiene la ruta de Tesseract OCR."""
         return self._platform_service.get_tesseract_path()
     
@@ -286,7 +285,7 @@ class AppController:
         """Obtiene estadísticas actuales de las colas."""
         return self._queue_manager.get_stats()
     
-    def get_active_jobs(self) -> Dict[str, ConversionJob]:
+    def get_active_jobs(self) -> dict[str, ConversionJob]:
         """Obtiene los trabajos activos."""
         return self._active_jobs.copy()
 
@@ -307,7 +306,7 @@ class AppController:
         if not folder_path.is_dir():
             return False, f"No es una carpeta válida: {folder_path}", []
 
-        extensions: Tuple[str, ...]
+        extensions: tuple[str, ...]
         if conversion_type == "pdf2word":
             extensions = (".pdf",)
         elif conversion_type == "word2pdf":
@@ -315,7 +314,7 @@ class AppController:
         else:
             return False, f"Tipo de conversión desconocido: {conversion_type}", []
 
-        files: List[Path] = []
+        files: list[Path] = []
         if recursive:
             for ext in extensions:
                 files.extend(folder_path.rglob(f"*{ext}"))
@@ -331,7 +330,7 @@ class AppController:
         queued = 0
         failed = 0
         for f in files:
-            success, msg, job_id = self.queue_conversion(f, conversion_type)
+            success, _msg, job_id = self.queue_conversion(f, conversion_type)
             if success and job_id:
                 job_ids.append(job_id)
                 queued += 1
