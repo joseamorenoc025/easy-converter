@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 from docx import Document
 from docx.shared import Pt
@@ -36,7 +36,7 @@ class WorkflowRule:
 class WorkflowProfile:
     name: str
     rules: list[WorkflowRule] = field(default_factory=list)
-    watch_path: str | None = None
+    watch_path: Optional[str] = None
     is_active: bool = False
 
     def to_dict(self):

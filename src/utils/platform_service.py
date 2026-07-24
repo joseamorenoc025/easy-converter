@@ -5,6 +5,7 @@ Implementa IPlatformService para aislar dependencias de win32com.
 import importlib.util
 import sys
 from pathlib import Path
+from typing import Optional
 
 from core.interfaces import IPlatformService
 
@@ -101,7 +102,7 @@ class WindowsPlatformService(IPlatformService):
         except Exception:
             return False
     
-    def get_tesseract_path(self) -> Path | None:
+    def get_tesseract_path(self) -> Optional[Path]:
         """Obtiene la ruta de instalación de Tesseract OCR."""
         if sys.platform != "win32":
             # En Linux/Mac, verificar rutas comunes
@@ -140,7 +141,7 @@ class WindowsPlatformService(IPlatformService):
 class MockPlatformService(IPlatformService):
     """Implementación mock para testing o plataformas no soportadas."""
     
-    def __init__(self, word_installed: bool = True, tesseract_path: Path | None = None):
+    def __init__(self, word_installed: bool = True, tesseract_path: Optional[Path] = None):
         self._word_installed = word_installed
         self._tesseract_path = tesseract_path
         self._context_menu_enabled = False
@@ -156,5 +157,5 @@ class MockPlatformService(IPlatformService):
         print(f"[MOCK NOTIFICATION] {title}: {message}")
         return True
     
-    def get_tesseract_path(self) -> Path | None:
+    def get_tesseract_path(self) -> Optional[Path]:
         return self._tesseract_path

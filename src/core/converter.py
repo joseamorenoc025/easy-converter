@@ -1,6 +1,7 @@
 import gc
 import logging
 from pathlib import Path
+from typing import Optional
 
 import fitz  # PyMuPDF
 import pythoncom
@@ -15,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 class EasyConverter:
     @staticmethod
-    def pdf_to_docx(pdf_path: str, output_path: str | None = None, progress_tracker=None) -> tuple[bool, str]:
+    def pdf_to_docx(pdf_path: str, output_path: Optional[str] = None, progress_tracker=None) -> tuple[bool, str]:
         """
         Convierte un archivo PDF a DOCX con seguimiento de progreso basado en páginas.
         """
@@ -68,10 +69,10 @@ class EasyConverter:
             logger.error(f"Error en pdf_to_docx: {e!s}")
             if progress_tracker:
                 progress_tracker.error(e)
-            raise
+            raise e
 
     @staticmethod
-    def docx_to_pdf(docx_path: str, output_path: str | None = None, progress_tracker=None) -> tuple[bool, str]:
+    def docx_to_pdf(docx_path: str, output_path: Optional[str] = None, progress_tracker=None) -> tuple[bool, str]:
         """
         Convierte un archivo DOCX a PDF manejando el contexto COM de Windows y fases de progreso.
         """
@@ -125,7 +126,7 @@ class EasyConverter:
             logger.error(f"Error en docx_to_pdf: {e!s}")
             if progress_tracker:
                 progress_tracker.error(e)
-            raise
+            raise e
         finally:
             if doc is not None:
                 try:

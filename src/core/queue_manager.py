@@ -27,7 +27,7 @@ class QueueItem:
     next_retry_at: float = 0.0  # timestamp for scheduled retry
 
 class ConversionQueue:
-    def __init__(self, worker_func: Callable, on_queue_update: Callable | None = None, max_size: int = 10):
+    def __init__(self, worker_func: Callable, on_queue_update: Callable = None, max_size: int = 10):
         """
         Inicializa la cola de conversiones con soporte para cola secundaria y reintentos.
         """
@@ -47,7 +47,7 @@ class ConversionQueue:
         self._retry_timers: dict = {}
         self._retry_lock = threading.Lock()
 
-    def add_item(self, file_path: Path, mode: str, workflow_profile: str | None = None, use_ocr: bool = False) -> tuple[bool, str]:
+    def add_item(self, file_path: Path, mode: str, workflow_profile: str = None, use_ocr: bool = False) -> tuple[bool, str]:
         """
         Añade un item a la cola. Si la cola principal está llena, lo mueve a la secundaria.
         

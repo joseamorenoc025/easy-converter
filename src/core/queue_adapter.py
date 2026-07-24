@@ -2,6 +2,7 @@
 import time
 from collections.abc import Callable
 from pathlib import Path
+from typing import Optional
 
 from core.interfaces import ConversionJob, ConversionStatus, IQueueManager
 from core.queue_manager import ConversionQueue, QueueItem
@@ -14,7 +15,7 @@ class QueueAdapter(IQueueManager):
             max_size=max_size
         )
         self._job_map: dict[int, ConversionJob] = {}
-        self._progress_callback: Callable | None = None
+        self._progress_callback: Optional[Callable] = None
         self._converter = None
 
     def set_converter(self, converter):
@@ -75,10 +76,10 @@ class QueueAdapter(IQueueManager):
                     break
         return success
 
-    def get_next_job(self) -> ConversionJob | None:
+    def get_next_job(self) -> Optional[ConversionJob]:
         return None
 
-    def mark_job_completed(self, job_id: str, success: bool, error_msg: str | None = None):
+    def mark_job_completed(self, job_id: str, success: bool, error_msg: Optional[str] = None):
         pass
 
     def get_stats(self) -> dict:

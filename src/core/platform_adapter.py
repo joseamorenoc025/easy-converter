@@ -1,5 +1,6 @@
 """Adapter: IPlatformService → WindowsPlatformService"""
 from pathlib import Path
+from typing import Optional
 
 from core.interfaces import IPlatformService
 from utils.platform_service import WindowsPlatformService
@@ -18,5 +19,5 @@ class PlatformAdapter(IPlatformService):
     def send_notification(self, title: str, message: str) -> bool:
         return self._service.send_notification(title, message)
 
-    def get_tesseract_path(self) -> Path | None:
+    def get_tesseract_path(self) -> Optional[Path]:
         return self._service.get_tesseract_path()

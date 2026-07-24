@@ -1,6 +1,6 @@
 import os
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 import fitz
 
@@ -45,7 +45,7 @@ def merge_pdfs(pdf_paths: list[str], output_path: str, progress_callback=None) -
     return output_path
 
 
-def split_pdf(pdf_path: str, output_dir: str, ranges: list[tuple] | None = None, pages_per_file: int = 1) -> list[str]:
+def split_pdf(pdf_path: str, output_dir: str, ranges: Optional[list[tuple]] = None, pages_per_file: int = 1) -> list[str]:
     doc = fitz.open(pdf_path)
     total_pages = len(doc)
     output_paths = []

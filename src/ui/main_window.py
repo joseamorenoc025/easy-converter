@@ -514,7 +514,7 @@ class App(customtkinter.CTk, TkinterDnD.DnDWrapper):
             self.after(0, lambda f=file_name, err=error_msg: self.notifications.error(
                 "Error de conversi\u00f3n", f"{f}: {err}"
             ))
-            raise
+            raise e
 
     def register_context_menu(self):
         success, message = add_context_menu()

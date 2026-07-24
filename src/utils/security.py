@@ -7,6 +7,7 @@ import logging
 import os
 import pathlib
 import sys
+from typing import Union
 
 logger = logging.getLogger(__name__)
 
@@ -80,7 +81,7 @@ def get_user_local_paths() -> list[pathlib.Path]:
         
     return paths
 
-def is_safe_path(file_path: str | pathlib.Path) -> bool:
+def is_safe_path(file_path: Union[str, pathlib.Path]) -> bool:
     """
     Valida que una ruta sea segura para operar.
     Rechaza rutas relativas (path traversal) y rutas de red UNC.
@@ -101,7 +102,7 @@ def is_safe_path(file_path: str | pathlib.Path) -> bool:
         logger.error(f"Error validando ruta {file_path}: {e}")
         return False
 
-def validate_file_magic(file_path: str | pathlib.Path, expected_extension: str) -> tuple[bool, str]:
+def validate_file_magic(file_path: Union[str, pathlib.Path], expected_extension: str) -> tuple[bool, str]:
     """
     Valida que el contenido real del archivo coincida con su extensión.
     

@@ -7,6 +7,7 @@ import time
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Optional
 
 from core.interfaces import (
     ConversionJob,
@@ -46,7 +47,7 @@ class AppController:
         config_manager: IConfigManager,
         workflow_engine: IWorkflowEngine,
         platform_service: IPlatformService,
-        view_callback: IViewCallback | None = None,
+        view_callback: Optional[IViewCallback] = None,
     ):
         self._converter = converter
         self._queue_manager = queue_manager
@@ -119,8 +120,8 @@ class AppController:
         self,
         source_path: Path,
         conversion_type: str,
-        target_path: Path | None = None,
-    ) -> tuple[bool, str, str | None]:
+        target_path: Optional[Path] = None,
+    ) -> tuple[bool, str, Optional[str]]:
         """
         Encola un trabajo de conversión.
         
@@ -251,7 +252,7 @@ class AppController:
         """Verifica si Microsoft Word está instalado."""
         return self._platform_service.is_word_installed()
     
-    def get_tesseract_path(self) -> Path | None:
+    def get_tesseract_path(self) -> Optional[Path]:
         """Obtiene la ruta de Tesseract OCR."""
         return self._platform_service.get_tesseract_path()
     

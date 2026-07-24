@@ -11,15 +11,19 @@ class EasyConverterError(Exception):
 
 class WordMissingError(EasyConverterError):
     """Error cuando Microsoft Word no está instalado o accesible"""
+    pass
 
 class FileCorruptedError(EasyConverterError):
     """Error cuando el archivo de entrada está dañado"""
+    pass
 
 class PermissionDeniedError(EasyConverterError):
     """Error de permisos al intentar leer o escribir archivos"""
+    pass
 
 class ConversionTimeoutError(EasyConverterError):
     """Error cuando la conversión tarda demasiado"""
+    pass
 
 class ErrorHandler:
     def __init__(self, app_name="EasyConverter"):
@@ -40,14 +44,14 @@ class ErrorHandler:
         fh.setFormatter(formatter)
         self.logger.addHandler(fh)
 
-    def handle(self, error: Exception, context: dict | None = None) -> str:
+    def handle(self, error: Exception, context: dict = None) -> str:
         """
         Clasifica el error, loguea el stack trace y retorna un mensaje amigable.
         """
         error_type = type(error).__name__
         context_str = f" | Context: {context}" if context else ""
         
-        self.logger.error(f"Captured {error_type}: {error!s}{context_str}")
+        self.logger.error(f"Captured {error_type}: {error!s}{context_str}", exc_info=True)
 
         if isinstance(error, WordMissingError):
             return "No se pudo encontrar Microsoft Word. Es obligatorio para convertir de Word a PDF."
