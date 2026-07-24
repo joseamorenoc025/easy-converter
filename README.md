@@ -26,14 +26,14 @@ Conversor de escritorio bidireccional entre **PDF** y **Word (DOCX)** con flujo 
 
 ### Opcion 1: Instalador (Usuario Final)
 
-1. Descarga `EasyConverter-Installer-2.2.1.exe` desde [Releases](https://github.com/joseamorenoc025/easy-converter/releases/tag/v2.2.1)
+1. Descarga `EasyConverter-Installer-2.2.2.exe` desde [Releases](https://github.com/joseamorenoc025/easy-converter/releases/tag/v2.2.2)
 2. Ejecuta el instalador
 3. Marca "Instalar Tesseract OCR" si trabajas con PDFs escaneados
 4. Marca "Agregar al menu contextual" para acceso rapido desde el explorador
 
 ### Opcion 2: Portable (USB / Sin Instalar)
 
-1. Descarga `Easy Converter Portable.exe` desde [Releases](https://github.com/joseamorenoc025/easy-converter/releases/tag/v2.2.1)
+1. Descarga `Easy Converter Portable.exe` desde [Releases](https://github.com/joseamorenoc025/easy-converter/releases/tag/v2.2.2)
 2. Copia el `.exe` a tu USB o carpeta preferida
 3. Ejecuta directamente — la configuracion se guarda junto al executable
 

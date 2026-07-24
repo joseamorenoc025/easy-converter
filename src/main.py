@@ -250,7 +250,7 @@ def _first_run_setup(parent):
                 )
 
         if messages:
-            msg = "Bienvenido a Easy Converter v2.2.1\n\n" + \
+            msg = "Bienvenido a Easy Converter v2.2.2\n\n" + \
                   "Se detectaron los siguientes puntos a tener en cuenta:\n\n" + \
                   "\n\n".join(messages) + \
                   "\n\nPuedes cambiar estas opciones más tarde desde la aplicación."

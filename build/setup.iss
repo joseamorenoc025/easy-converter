@@ -2,7 +2,7 @@
 ; Requiere Inno Setup 6+ (https://jrsoftware.org/isdl.php)
 
 #define MyAppName "Easy Converter"
-#define MyAppVersion "2.2.1"
+#define MyAppVersion "2.2.2"
 #define MyAppPublisher "EasyConverter"
 #define MyAppURL "https://github.com/joseamorenoc025/easy-converter"
 #define MyAppExeName "EasyConverter.exe"

@@ -1,6 +1,6 @@
-# Guia de Publicacion del Release v2.2.1
+# Guia de Publicacion del Release v2.2.2
 
-Esta guia te ayudara a publicar oficialmente Easy Converter v2.2.1 en GitHub.
+Esta guia te ayudara a publicar oficialmente Easy Converter v2.2.2 en GitHub.
 
 ---
 
@@ -34,10 +34,10 @@ Esta guia te ayudara a publicar oficialmente Easy Converter v2.2.1 en GitHub.
    - ✅ CHANGELOG actualizado
 
 5. **Versiones Consistentes**
-   - ✅ `release_info.json`: version = "2.2.1"
+   - ✅ `release_info.json`: version = "2.2.2"
    - ✅ `build/easy_converter.spec`: versión actualizada
    - ✅ `build/setup.iss`: versión actualizada
-   - ✅ `src/__init__.py`: __version__ = "2.2.1"
+   - ✅ `src/__init__.py`: __version__ = "2.2.2"
 
 ---
 
@@ -46,14 +46,14 @@ Esta guia te ayudara a publicar oficialmente Easy Converter v2.2.1 en GitHub.
 ### Paso 1: Commit Final
 ```bash
 git add .
-git commit -m "chore: Release v2.2.1 - Bug fixes and polish"
-git tag -a v2.2.1 -m "Easy Converter v2.2.1 - Bug Fixes"
+git commit -m "chore: Release v2.2.2 - Pre-release audit fixes"
+git tag -a v2.2.2 -m "Easy Converter v2.2.2 - Pre-release Audit Fixes"
 ```
 
 ### Paso 2: Push a GitHub
 ```bash
 git push origin main
-git push origin v2.2.1
+git push origin v2.2.2
 ```
 
 ### Paso 3: Crear Release en GitHub

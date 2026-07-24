@@ -61,7 +61,7 @@ class App(customtkinter.CTk, TkinterDnD.DnDWrapper):
         super().__init__()
         self.TkdndVersion = TkinterDnD._require(self)
 
-        self.title("Easy Converter v2.2.1")
+        self.title("Easy Converter v2.2.2")
         self.geometry("900x700")
         self.resizable(True, True)
         self.minsize(750, 600)
@@ -144,7 +144,7 @@ class App(customtkinter.CTk, TkinterDnD.DnDWrapper):
         logo_frame.pack(fill="x", pady=(18, 8), padx=18)
         customtkinter.CTkLabel(logo_frame, text="\u2699\ufe0f EasyConverter",
                                font=customtkinter.CTkFont(size=18, weight="bold")).pack(anchor="w")
-        customtkinter.CTkLabel(logo_frame, text="v2.2.1",
+        customtkinter.CTkLabel(logo_frame, text="v2.2.2",
                                font=customtkinter.CTkFont(size=10),
                                text_color=ThemeManager.get_color("text_secondary")).pack(anchor="w")
 
