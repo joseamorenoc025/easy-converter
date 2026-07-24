@@ -26,7 +26,7 @@ Conversor de escritorio bidireccional entre **PDF** y **Word (DOCX)** con flujo 
 
 ### Opcion 1: Instalador (Usuario Final)
 
-1. Descarga `EasyConverter-Installer-2.2.0.exe` desde [Releases](https://github.com/joseamorenoc025/easy-converter/releases/tag/v2.2.0)
+1. Descarga `EasyConverter-Installer-2.2.1.exe` desde [Releases](https://github.com/joseamorenoc025/easy-converter/releases/tag/v2.2.1)
 2. Ejecuta el instalador
 3. Marca "Instalar Tesseract OCR" si trabajas con PDFs escaneados
 4. Marca "Agregar al menu contextual" para acceso rapido desde el explorador
@@ -143,6 +143,23 @@ pytest tests/ -v --cov=src
 # Sin firma de codigo
 .\build\build.ps1 -SkipSign
 ```
+
+## Antivirus y Firma de Codigo
+
+Easy Converter usa un certificado autofirmado para la firma de codigo. Algunos antivirus pueden marcar el archivo como sospechoso. Esto es un **falso positivo**.
+
+**Si Windows Defender bloquea la instalacion:**
+
+1. Haz clic en "Informacion adicional" y luego en "Ejecutar de todas formas"
+2. O agrega una excepcion: Windows Defender → Proteccion antivirus → Exclusiones → Agregar exclusion → Archivo → selecciona `EasyConverter.exe`
+
+**Si otro antivirus bloquea:**
+
+1. Busca "Exclusiones" o "Whitelist" en la configuracion del antivirus
+2. Agrega la carpeta de instalacion de Easy Converter
+3. O descarga el portable (sin instalador) desde Releases
+
+El ejecutable esta firmado digitalmente con certificado autofirmado de EasyConverter. Puedes verificar la firma con `signtool verify /pa EasyConverter.exe`.
 
 ## Licencia
 

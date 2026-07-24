@@ -2,7 +2,7 @@
 ; Requiere Inno Setup 6+ (https://jrsoftware.org/isdl.php)
 
 #define MyAppName "Easy Converter"
-#define MyAppVersion "2.2.0"
+#define MyAppVersion "2.2.1"
 #define MyAppPublisher "EasyConverter"
 #define MyAppURL "https://github.com/joseamorenoc025/easy-converter"
 #define MyAppExeName "EasyConverter.exe"
@@ -30,8 +30,8 @@ VersionInfoVersion={#MyAppVersion}
 VersionInfoCompany={#MyAppPublisher}
 VersionInfoDescription=Conversor bidireccional PDF a Word
 
-; Firma (opcional, requiere certificado .pfx)
-; SignTool=signtool /fd SHA256 /f "$p\..\build\cert.pfx" /p EasyConverter2026 $f
+; Firma de codigo con certificado autofirmado (requiere cert.pfx en build/)
+SignTool=signtool /fd SHA256 /f "$p\..\build\cert.pfx" /p EasyConverter2026 $f
 
 [Languages]
 Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"

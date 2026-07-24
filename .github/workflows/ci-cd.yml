@@ -69,14 +69,24 @@ jobs:
       run: |
         pyinstaller build/easy_converter.spec --clean --noconfirm
     
-    - name: Sign executable
-      continue-on-error: true
+    - name: Sign with self-signed certificate
       run: |
-        $exePath = "dist\EasyConverter.exe"
-        if (Test-Path $exePath) {
-          Write-Host "Executable built: $exePath"
+        # Generate self-signed certificate for code signing
+        $cert = New-SelfSignedCertificate `
+          -Type CodeSigningCert `
+          -Subject "CN=EasyConverter, O=EasyConverter, C=ES" `
+          -CertStoreLocation "Cert:\CurrentUser\My" `
+          -NotAfter (Get-Date).AddYears(3) `
+          -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3")
+        $pwd = ConvertTo-SecureString -String "EasyConverter2026" -Force -AsPlainText
+        Export-PfxCertificate -Cert $cert -FilePath "build\cert.pfx" -Password $pwd
+
+        # Sign the executable
+        & signtool sign /fd SHA256 /f "build\cert.pfx" /p "EasyConverter2026" "dist\EasyConverter.exe"
+        if ($LASTEXITCODE -eq 0) {
+          Write-Host "EasyConverter.exe firmado correctamente"
         } else {
-          Write-Error "Executable not found at $exePath"
+          Write-Error "No se pudo firmar el ejecutable"
           exit 1
         }
     
@@ -90,6 +100,21 @@ jobs:
     - name: Create Installer with Inno Setup
       run: |
         & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" build/setup.iss
+
+    - name: Sign installer
+      continue-on-error: true
+      run: |
+        $installer = Get-ChildItem "dist\EasyConverter-Installer-*.exe" | Select-Object -First 1
+        if ($installer) {
+          & signtool sign /fd SHA256 /f "build\cert.pfx" /p "EasyConverter2026" $installer.FullName
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "Instalador firmado: $($installer.Name)"
+          } else {
+            Write-Host "Advertencia: No se pudo firmar el instalador"
+          }
+        } else {
+          Write-Host "No se encontro instalador para firmar"
+        }
     
     - name: List output files
       run: |
