@@ -31,7 +31,7 @@ hidden_imports = [
     'numpy',
     'cv2',
     'fire',
-    'fonttools',
+    'fontTools',
     'tqdm',
     'darkdetect',
     'packaging',
@@ -151,7 +151,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    manifest='assets/EasyConverter.exe.manifest',
+    manifest=os.path.abspath(os.path.join(os.getcwd(), 'assets', 'EasyConverter.exe.manifest')),
     icon=icon_path,
     version=version_info,
 )
