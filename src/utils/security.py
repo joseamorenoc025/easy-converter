@@ -11,11 +11,12 @@ from typing import Union
 
 logger = logging.getLogger(__name__)
 
-# Magic numbers comunes para validación de archivos
+# Magic numbers comunes para validación de archivos (tupla de firmas aceptadas)
 FILE_SIGNATURES = {
-    'pdf': b'%PDF-',
-    'docx': b'PK\x03\x04',  # DOCX es un ZIP XML, empieza con PK
-    'zip': b'PK\x03\x04',
+    'pdf': (b'%PDF-',),
+    'docx': (b'PK\x03\x04', b'\xD0\xCF\x11\xE0', b'{\\rtf'),
+    'doc': (b'\xD0\xCF\x11\xE0', b'PK\x03\x04', b'{\\rtf'),
+    'zip': (b'PK\x03\x04',),
 }
 
 def get_user_local_paths() -> list[pathlib.Path]:
@@ -125,17 +126,16 @@ def validate_file_magic(file_path: Union[str, pathlib.Path], expected_extension:
         with open(path_obj, 'rb') as f:
             header = f.read(8)  # Leer primeros 8 bytes
             
-        expected_sig = FILE_SIGNATURES.get(expected_extension.lower())
+        expected_sigs = FILE_SIGNATURES.get(expected_extension.lower())
         
-        if not expected_sig:
+        if not expected_sigs:
             logger.warning(f"No hay firma definida para extensión {expected_extension}, saltando validación de magia.")
             return True, "Validación omitida (firma desconocida)"
             
-        if header.startswith(expected_sig):
+        if any(header.startswith(sig) for sig in expected_sigs):
             return True, "Archivo válido"
         else:
-            # Caso especial: DOCX a veces tiene ligeras variaciones, pero PK es estándar
-            logger.warning(f"Firma inválida para {expected_extension}. Esperado: {expected_sig!r}, Obtenido: {header[:5]!r}")
+            logger.warning(f"Firma inválida para {expected_extension}. Esperado: {expected_sigs!r}, Obtenido: {header[:5]!r}")
             return False, f"El archivo no parece ser un {expected_extension.upper()} válido (corrupto o tipo incorrecto)"
             
     except PermissionError:

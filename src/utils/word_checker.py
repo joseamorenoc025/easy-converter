@@ -14,22 +14,30 @@ class WordChecker:
         """
         if sys.platform != "win32":
             return False
-            
+
+        com_initialized = False
+        word = None
         try:
-            pythoncom.CoInitialize()
-            # Intentar crear una instancia de Word sin mostrar la ventana
-            word = win32com.client.Dispatch("Word.Application")
+            try:
+                pythoncom.CoInitialize()
+                com_initialized = True
+            except Exception:
+                pass
+            word = win32com.client.DispatchEx("Word.Application")
             word.Visible = False
             word.Quit()
-            
-            # Limpieza explícita
-            word = None
-            gc.collect()
             return True
         except Exception:
             return False
         finally:
-            pythoncom.CoUninitialize()
+            if word is not None:
+                word = None
+            gc.collect()
+            if com_initialized:
+                try:
+                    pythoncom.CoUninitialize()
+                except Exception:
+                    pass
 
     @staticmethod
     def check_word_or_fail():

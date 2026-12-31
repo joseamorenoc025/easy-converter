@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 import threading
 from pathlib import Path
@@ -13,30 +14,47 @@ def _get_app_base_dir():
     return Path(__file__).resolve().parent.parent.parent
 
 
+def _is_writable_dir(path: Path) -> bool:
+    """Verifica si un directorio permite escribir archivos."""
+    try:
+        test_file = path / ".easyconverter_write_test"
+        test_file.touch()
+        test_file.unlink()
+        return True
+    except OSError:
+        return False
+
+
 def _is_portable_mode():
     """Detecta si la app esta en modo portable (USB, Downloads, etc.)."""
     base = _get_app_base_dir()
-    program_files = Path.home().parent / "Program Files"
-    program_files_x86 = Path.home().parent / "Program Files (x86)"
-    app_data = Path.home() / "AppData"
-
     try:
         base_resolved = base.resolve()
     except OSError:
         return False
 
-    non_portable_parents = [
-        program_files.resolve(),
-        program_files_x86.resolve(),
-        app_data.resolve(),
+    env_dirs = [
+        os.environ.get("PROGRAMFILES"),
+        os.environ.get("PROGRAMFILES(X86)"),
+        os.environ.get("LOCALAPPDATA"),
+        os.environ.get("APPDATA"),
     ]
+    non_portable_parents = []
+    for d in env_dirs:
+        if d:
+            try:
+                non_portable_parents.append(Path(d).resolve())
+            except OSError:
+                continue
+
     for parent in non_portable_parents:
         try:
             base_resolved.relative_to(parent)
             return False
         except ValueError:
             continue
-    return True
+
+    return _is_writable_dir(base_resolved)
 
 
 def get_data_dir(subfolder="EasyConverter"):

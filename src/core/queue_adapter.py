@@ -50,30 +50,25 @@ class QueueAdapter(IQueueManager):
                 job.target_path = Path(result)
                 queue_item.status = "success"
                 queue_item.result_path = str(result)
+                job.completed_at = time.time()
             else:
                 job.status = ConversionStatus.FAILED
                 job.error_message = result
-                queue_item.status = "failed"
-                queue_item.message = result
+                job.completed_at = time.time()
+                raise RuntimeError(result)
         except Exception as e:
             job.status = ConversionStatus.FAILED
             job.error_message = str(e)
-            queue_item.status = "failed"
-            queue_item.message = str(e)
-
-        job.completed_at = time.time()
+            job.completed_at = time.time()
+            raise
 
     def add_job(self, job: ConversionJob) -> bool:
         mode = 'pdf2word' if job.conversion_type == 'pdf2word' else 'word2pdf'
-        success, _ = self._queue.add_item(
-            Path(job.source_path), mode
-        )
-        if success:
-            items = self._queue.get_all_items()
-            for item in items:
-                if item.file_path == Path(job.source_path) and item.status in ("pending", "waiting_secondary"):
-                    self._job_map[id(item)] = job
-                    break
+        item = QueueItem(file_path=Path(job.source_path), mode=mode)
+        self._job_map[id(item)] = job
+        success, _ = self._queue.enqueue(item)
+        if not success:
+            self._job_map.pop(id(item), None)
         return success
 
     def get_next_job(self) -> Optional[ConversionJob]:

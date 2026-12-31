@@ -24,18 +24,18 @@ Conversor de escritorio bidireccional entre **PDF** y **Word (DOCX)** con flujo 
 
 ## Instalacion
 
-### Opcion 1: Instalador (Usuario Final)
+### Opcion 1: Portable / Carpeta lista para usar (Recomendada)
 
-1. Descarga `EasyConverter-Installer-2.2.2.exe` desde [Releases](https://github.com/joseamorenoc025/easy-converter/releases/tag/v2.2.2)
+1. Descarga `EasyConverter-v2.2.3-win64.zip` desde [Releases](https://github.com/joseamorenoc025/easy-converter/releases/tag/v2.2.3)
+2. Descomprime la carpeta donde prefieras (no requiere instalacion ni extrae temporales `_MEI*`)
+3. Ejecuta `EasyConverter.exe` — la configuracion se guarda junto a la app si la carpeta permite escritura, o en `AppData` en caso contrario
+
+### Opcion 2: Instalador (Usuario Final)
+
+1. Descarga el instalador desde [Releases](https://github.com/joseamorenoc025/easy-converter/releases)
 2. Ejecuta el instalador
 3. Marca "Instalar Tesseract OCR" si trabajas con PDFs escaneados
 4. Marca "Agregar al menu contextual" para acceso rapido desde el explorador
-
-### Opcion 2: Portable (USB / Sin Instalar)
-
-1. Descarga `Easy Converter Portable.exe` desde [Releases](https://github.com/joseamorenoc025/easy-converter/releases/tag/v2.2.2)
-2. Copia el `.exe` a tu USB o carpeta preferida
-3. Ejecuta directamente — la configuracion se guarda junto al executable
 
 ### Opcion 3: Codigo Fuente (Desarrolladores)
 
@@ -130,6 +130,14 @@ tests/                 — 183 tests unitarios y de integracion
 ```bash
 pytest tests/ -v --cov=src
 ```
+
+## Novedades v2.2.3
+
+- **Arranque corregido en Windows** — eliminadas etiquetas invalidas del manifiesto SxS que provocaban el error *"la configuracion en paralelo no es correcta"*
+- **Build en modo carpeta (`onedir`) sin UPX** — evita el aviso `Failed to remove temporary directory: _MEI*`, abre mucho mas rapido y reduce falsos positivos de antivirus
+- **Word a PDF mas confiable (incluye Google Drive)** — copia temporal local sin `Zone.Identifier` antes de convertir, uso de `COINIT_APARTMENTTHREADED`, `DispatchEx` y `ExportAsFixedFormat` con fallback a `SaveAs2`/`SaveAs`
+- **Cola de conversion y validacion `.doc`** — corregida la condicion de carrera en `QueueAdapter`, conectado el worker completo (carpeta de salida, OCR, progreso, notificaciones y reintentos) y soporte de multiples firmas reales para `.doc`/`.docx` (OLE2, ZIP, RTF)
+- **Configuracion portable robusta** — usa variables de entorno del sistema y comprueba permisos de escritura antes de guardar junto a la aplicacion
 
 ## Build
 

@@ -1,13 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
   <assemblyIdentity
-    version="2.2.1.0"
+    version="2.2.2.0"
     processorArchitecture="*"
     name="EasyConverter"
     type="win32"/>
   <description>Conversor bidireccional PDF a Word</description>
-  <company>EasyConverter</company>
-  <copyright>Copyright (c) 2026 EasyConverter</copyright>
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
     <security>
       <requestedPrivileges>

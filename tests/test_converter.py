@@ -57,10 +57,10 @@ class TestEasyConverter:
         finally:
             os.unlink(pdf_path)
 
-    @patch("core.converter.WordChecker.check_word_or_fail")
+    @patch("core.converter.win32com.client.DispatchEx")
     @patch("core.converter.pythoncom")
-    def test_docx_to_pdf_word_not_installed(self, mock_pythoncom, mock_check_word):
-        mock_check_word.side_effect = Exception("Word no instalado")
+    def test_docx_to_pdf_word_not_installed(self, mock_pythoncom, mock_dispatch_ex):
+        mock_dispatch_ex.side_effect = Exception("Word no instalado")
 
         with tempfile.NamedTemporaryFile(suffix=".docx", delete=False) as f:
             docx_path = f.name
@@ -71,7 +71,6 @@ class TestEasyConverter:
             os.unlink(docx_path)
 
     @patch("core.converter.pythoncom")
-    @patch("core.converter.WordChecker.check_word_or_fail")
-    def test_docx_to_pdf_file_not_found(self, mock_check_word, mock_pythoncom):
+    def test_docx_to_pdf_file_not_found(self, mock_pythoncom):
         with pytest.raises(FileNotFoundError):
             EasyConverter.docx_to_pdf("/no/exist/file.docx")

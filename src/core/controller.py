@@ -109,7 +109,7 @@ class AppController:
         
         # Validar magic numbers
         ext = file_path.suffix.lower()
-        expected = 'pdf' if ext == '.pdf' else ('docx' if ext in ['.docx', '.doc'] else '')
+        expected = 'pdf' if ext == '.pdf' else ('docx' if ext == '.docx' else ('doc' if ext == '.doc' else ''))
         is_valid, error_msg = validate_file_magic(file_path, expected)
         if not is_valid:
             return False, error_msg

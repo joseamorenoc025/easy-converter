@@ -85,6 +85,7 @@ class App(customtkinter.CTk, TkinterDnD.DnDWrapper):
             view_callback=ViewAdapter(self),
         )
         self.queue_manager = self.controller._queue_manager._queue
+        self.queue_manager.worker_func = self.process_item
         self.queue_manager.on_queue_update = self.update_queue_ui
         self.config_manager = self.config_adapter._config
         self.workflow_manager = self.controller._workflow_engine._manager
@@ -114,7 +115,7 @@ class App(customtkinter.CTk, TkinterDnD.DnDWrapper):
             return
 
         ext = file_path.suffix.lower()
-        expected_type = 'pdf' if ext == '.pdf' else ('docx' if ext in ['.docx', '.doc'] else None)
+        expected_type = 'pdf' if ext == '.pdf' else ('docx' if ext == '.docx' else ('doc' if ext == '.doc' else None))
         if expected_type:
             is_valid, msg = validate_file_magic(file_path, expected_type)
             if not is_valid:
@@ -417,7 +418,7 @@ class App(customtkinter.CTk, TkinterDnD.DnDWrapper):
             return
 
         ext = path.suffix.lower()
-        expected_type = 'pdf' if ext == '.pdf' else ('docx' if ext in ['.docx', '.doc'] else None)
+        expected_type = 'pdf' if ext == '.pdf' else ('docx' if ext == '.docx' else ('doc' if ext == '.doc' else None))
         if expected_type:
             is_valid, msg = validate_file_magic(path, expected_type)
             if not is_valid:
@@ -471,8 +472,8 @@ class App(customtkinter.CTk, TkinterDnD.DnDWrapper):
         tracker = ConversionProgress(on_update=on_update)
         try:
             if item.mode == "pdf2word":
-                success, result = EasyConverter.pdf_to_docx(item.file_path, output_path=output_path, progress_tracker=tracker)
-                if success and item.use_ocr and result:
+                success, result = EasyConverter.pdf_to_docx(str(item.file_path), output_path=str(output_path), progress_tracker=tracker)
+                if success and (item.use_ocr or self.config_manager.get("use_ocr")) and result:
                     item.message = "Ejecutando OCR..."
                     self.update_queue_ui()
                     try:
@@ -491,7 +492,7 @@ class App(customtkinter.CTk, TkinterDnD.DnDWrapper):
                     except Exception as ocr_err:
                         print(f"Error en OCR: {ocr_err}")
             else:
-                success, result = EasyConverter.docx_to_pdf(item.file_path, output_path=output_path, progress_tracker=tracker)
+                success, result = EasyConverter.docx_to_pdf(str(item.file_path), output_path=str(output_path), progress_tracker=tracker)
 
             if success:
                 if item.workflow_profile:

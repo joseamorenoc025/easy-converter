@@ -47,6 +47,36 @@ class ConversionQueue:
         self._retry_timers: dict = {}
         self._retry_lock = threading.Lock()
 
+    def enqueue(self, item: QueueItem) -> tuple[bool, str]:
+        """Añade un QueueItem ya construido a la cola (evita condiciones de carrera)."""
+        with self._lock:
+            self.items.append(item)
+
+            try:
+                if self.queue.qsize() < self._max_size:
+                    self.queue.put(item)
+                    item.message = "En procesamiento"
+                    logger.info(f"Archivo añadido a cola principal: {item.file_path.name}")
+                else:
+                    self.secondary_queue.append(item)
+                    item.status = "waiting_secondary"
+                    item.message = f"En espera (cola llena). Posición: {len(self.secondary_queue)}"
+                    logger.info(f"Archivo añadido a cola secundaria: {item.file_path.name}. Tamaño cola: {len(self.secondary_queue)}")
+            except Full:
+                self.secondary_queue.append(item)
+                item.status = "waiting_secondary"
+                item.message = "En espera (cola llena)"
+
+            if self.on_queue_update:
+                self.on_queue_update()
+
+            if not self.is_running:
+                self.is_running = True
+                thread = threading.Thread(target=self._process_queue, daemon=True)
+                thread.start()
+
+            return True, item.message
+
     def add_item(self, file_path: Path, mode: str, workflow_profile: str = None, use_ocr: bool = False) -> tuple[bool, str]:
         """
         Añade un item a la cola. Si la cola principal está llena, lo mueve a la secundaria.
@@ -54,38 +84,8 @@ class ConversionQueue:
         Returns:
             Tuple[bool, str]: (Éxito, Mensaje descriptivo)
         """
-        with self._lock:
-            item = QueueItem(file_path=file_path, mode=mode, workflow_profile=workflow_profile, use_ocr=use_ocr)
-            self.items.append(item)
-            
-            # Intentar añadir a la cola principal
-            try:
-                # Verificar si hay espacio sin bloquear
-                if self.queue.qsize() < self._max_size:
-                    self.queue.put(item)
-                    item.message = "En procesamiento"
-                    logger.info(f"Archivo añadido a cola principal: {file_path.name}")
-                else:
-                    # Cola llena, usar cola secundaria
-                    self.secondary_queue.append(item)
-                    item.status = "waiting_secondary"
-                    item.message = f"En espera (cola llena). Posición: {len(self.secondary_queue)}"
-                    logger.info(f"Archivo añadido a cola secundaria: {file_path.name}. Tamaño cola: {len(self.secondary_queue)}")
-            except Full:
-                # Fallback por si acaso
-                self.secondary_queue.append(item)
-                item.status = "waiting_secondary"
-                item.message = "En espera (cola llena)"
-            
-            if self.on_queue_update:
-                self.on_queue_update()
-            
-            if not self.is_running:
-                self.is_running = True
-                thread = threading.Thread(target=self._process_queue, daemon=True)
-                thread.start()
-                
-            return True, item.message
+        item = QueueItem(file_path=file_path, mode=mode, workflow_profile=workflow_profile, use_ocr=use_ocr)
+        return self.enqueue(item)
 
     def _promote_from_secondary(self):
         """Mueve items de la cola secundaria a la principal si hay espacio."""
